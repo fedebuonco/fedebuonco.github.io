@@ -2,8 +2,8 @@ baseURL = "https://fedebuonco.github.io/"
 languageCode = "en-us"
 theme = "anubis2"
 title = "fedebuonco.github.io"
-# the front page is the CV, static/index.html
-disableKinds = ["home"]
+# the site is the CV, static/index.html, and its engine bench; the blog makes no pages of its own
+disableKinds = ["home", "section", "taxonomy", "term", "rss", "sitemap"]
 
 [params.author]
 name = "fedebuonco"
@@ -25,18 +25,6 @@ identifier = "home"
 name = "Home"
 url = "/"
 weight = 1
-
-[[menu.main]]
-identifier = "about"
-name = "About"
-url = "/about/"
-weight = 2
-
-[[menu.main]]
-identifier = "tags"
-name = "Tags"
-url = "/tags/"
-weight = 3
 
 [taxonomies]
 category = "categories"
