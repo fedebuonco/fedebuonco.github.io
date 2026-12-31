@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engine Sound Bench</title>
+<style>
+  :root { color-scheme: light dark; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: light-dark(#e9e6df, #1c1d1f); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; }
+  #say { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center;
+         font: 17px/1.5 system-ui, sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="bench"></canvas>
+<div id="say" role="status">Loading the engine…</div>
+<script type="module">
+  const say = document.getElementById("say");
+  try {
+    const { start } = await import("./start.js");
+    await start();
+  } catch (e) {
+    console.error(e);
+    say.textContent = "The engine could not be loaded. This page needs a recent browser, and must be opened from a web address, not as a file.";
+  }
+</script>
+</body>
+</html>
