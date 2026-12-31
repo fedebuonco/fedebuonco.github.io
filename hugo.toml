@@ -2,6 +2,8 @@ baseURL = "https://fedebuonco.github.io/"
 languageCode = "en-us"
 theme = "anubis2"
 title = "fedebuonco.github.io"
+# the front page is the CV, static/index.html
+disableKinds = ["home"]
 
 [params.author]
 name = "fedebuonco"

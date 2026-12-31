@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1b1a15">
+<title>Federico Buoncompagni, CV</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #1b1a15; --ink: #f6edd0; --dim: #c9bf9d; --hot: #ff6a3d; --on-hot: #1b1a15;
+    --head: "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  /* scrolling settles on fixed views, one per section; a section taller than the screen still scrolls inside */
+  html { scroll-snap-type: y mandatory; }
+  header, section { scroll-snap-align: start; scroll-snap-stop: always; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
+  #stage { position: fixed; inset: 0 0 0 auto; width: 54vw; pointer-events: none; }
+  #bench { display: block; width: 100%; height: 100%; outline: none; opacity: 0; transition: opacity .6s; }
+  #bench.on { opacity: 1; }
+  main { position: relative; width: 46vw; padding: 0 1rem 0 clamp(1.25rem, 5vw, 5rem); }
+  section { min-height: 100vh; padding: 12vh 0; display: flex; flex-direction: column; justify-content: center; }
+  header { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: start; padding-bottom: 8vh; }
+  h1, h2 { font-family: var(--head); font-weight: 700; line-height: .95; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(3.4rem, 8vw, 7.5rem); }
+  h2 { font-size: clamp(2.4rem, 4.4vw, 4rem); margin-bottom: 2rem; }
+  h3 { font-size: 1.2rem; line-height: 1.3; margin: 0; }
+  p { margin: .5rem 0 0; max-width: 36rem; }
+  .role { font-size: 1.35rem; font-weight: 600; margin-top: 1rem; }
+  .when { color: var(--dim); margin: .15rem 0 0; font-variant-numeric: tabular-nums; }
+  article + article { margin-top: 2.2rem; padding-top: 2.2rem; border-top: 2px solid var(--ink); }
+  ul { margin: .7rem 0 0; padding-left: 1.1rem; max-width: 36rem; }
+  dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: .7rem 1.6rem; }
+  dt { font-weight: 600; } dd { margin: 0; }
+  a { color: inherit; text-decoration-color: var(--hot); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  a:hover { color: var(--hot); }
+  button { font: 600 1rem/1 inherit; font-family: inherit; color: var(--on-hot); background: var(--hot); border: 0; border-radius: 6px; padding: 1rem 1.5rem; min-width: 11.5rem; cursor: pointer; }
+  button[aria-pressed=true] { color: var(--ink); background: none; box-shadow: inset 0 0 0 2px var(--ink); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  #dash { position: fixed; right: clamp(1.25rem, 3vw, 3rem); bottom: 1.6rem; width: min(40vw, 30rem); display: flex; align-items: end; gap: 1.4rem; }
+  #dash output { flex: 1; font: 700 3rem/.8 var(--head); font-variant-numeric: tabular-nums; }
+  #dash small { font-size: 1.2rem; font-weight: 400; margin-left: .3rem; }
+  /* the scale turns red where the limiter is */
+  #scale { height: 8px; margin-top: .9rem; background: linear-gradient(90deg, var(--ink) 84%, var(--hot) 84%); opacity: .25; }
+  #needle { height: 8px; margin-top: -8px; transform-origin: 0 0; transform: scaleX(0); background: var(--ink); }
+  #needle.red { background: var(--hot); }
+  @media (max-width: 760px) {
+    #stage { inset: 0 0 auto 0; width: auto; height: 40svh; z-index: 1; background: var(--bg); }
+    /* the bar at the bottom covers this much */
+    html { scroll-padding-bottom: 5rem; }
+    main { width: auto; padding: 0 1.25rem; }
+    header { min-height: 100svh; padding: 42svh 0 6rem; justify-content: start; }
+    section { min-height: 60svh; padding: 2.5rem 0 7rem; justify-content: start; scroll-margin-top: 40svh; }
+    /* jobs, projects and degrees are views of their own, unless they share one */
+    article + article:not(.same) { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: 41svh; }
+    #dash { z-index: 2; left: 0; right: 0; bottom: 0; width: auto; padding: .8rem 1.25rem; background: var(--bg); align-items: center; }
+    #dash output { font-size: 2.2rem; } #scale { margin-top: .5rem; }
+    button { min-width: 0; padding: .9rem 1.1rem; }
+  }
+  @media print {
+    :root { color-scheme: light; --bg: #fff; --ink: #17150e; --dim: #444; --hot: #c62a10; }
+    #stage, #dash { display: none; }
+    main { width: auto; padding: 0; }
+    header, section { min-height: 0; padding: 0 0 1.5rem; display: block; }
+    h1 { font-size: 3rem; } h2 { font-size: 1.7rem; margin-bottom: .6rem; } body { font-size: 11pt; }
+    article { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div id="stage" inert aria-hidden="true"><canvas id="bench"></canvas></div>
+
+<main>
+  <header>
+    <h1>Federico Buoncompagni</h1>
+    <p class="role">Senior Software Engineer at Qualcomm</p>
+    <p>I work with C++ and inference runtimes for Qualcomm accelerators.</p>
+  </header>
+
+  <section>
+    <h2>Experience</h2>
+    <article>
+      <h3>Senior Software Engineer, Qualcomm</h3>
+      <p class="when">Dec 2024 to now · Cork, Ireland</p>
+    </article>
+    <article class="same">
+      <h3>Engineer, Qualcomm</h3>
+      <p class="when">Jan 2023 to Dec 2024 · Cork, Ireland</p>
+    </article>
+    <article>
+      <h3>Master thesis, BMW</h3>
+      <p class="when">Oct 2021 to Feb 2022 · Munich, Germany</p>
+      <ul>
+        <li>Worked in the Software Quality team on static code analysis of the Autonomous Driving repository, using clang-tidy for C++</li>
+        <li>Worked with the LLVM codebase and integrated clang-tidy using Bazel</li>
+        <li>Specialized in automated checks and their test cases, applied to a code base of several million lines</li>
+      </ul>
+    </article>
+    <article>
+      <h3>Vodafone IoT Academy</h3>
+      <p class="when">Feb 2020 to Jun 2020 · Turin and remote</p>
+      <ul>
+        <li>Worked in a team on big data analysis of driver behaviour</li>
+        <li>Extracted meaningful information from GPS accelerometer data with Python and Jupyter</li>
+      </ul>
+    </article>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <article>
+      <h3><a href="bench.html">Engine Sound Bench</a></h3>
+      <p>The engine on this page. Its sound is worked out live from gas, valves and pipes, with no recordings. Written in Rust, it runs as a Mac app and in the browser.</p>
+    </article>
+    <article>
+      <h3>Incremental backup, client and server</h3>
+      <p>A service like Google Drive that works across platforms, built by a team of three for the Operating Systems course.</p>
+      <p class="when">Boost.Asio, SQLite, CMake, Docker</p>
+    </article>
+    <article>
+      <h3>pH and temperature monitoring for a dairy</h3>
+      <p>Monitors cheese during coagulation for a local dairy, with a Raspberry Pi, an ESP8266 and several sensors.</p>
+      <p class="when">Node-RED, MQTT, IoT</p>
+    </article>
+  </section>
+
+  <section>
+    <h2>Skills</h2>
+    <dl>
+      <dt>Languages</dt><dd>C++, Python (data analysis), Java, SQL</dd>
+      <dt>Tools</dt><dd>Linux, Clang, Docker, Git</dd>
+      <dt>Hardware</dt><dd>Raspberry Pi, Arduino, control systems, home automation</dd>
+      <dt>Spoken</dt><dd>Italian (native), English (C1, CAE certificate), Spanish (B2)</dd>
+    </dl>
+  </section>
+
+  <section>
+    <h2>Education</h2>
+    <article>
+      <h3>M.Sc. in Computer Engineering, Politecnico di Torino</h3>
+      <p class="when">Oct 2019 to Apr 2022 · 110/110</p>
+      <p>Thesis: <cite>Applying Static Code Analysis for C++ in the Realm of Safety-Critical Autonomous Driving</cite></p>
+      <p>Courses: System Programming, Computer Architecture, Cloud Computing, Software Engineering, Data Science and Database Technology, Dataspaces</p>
+    </article>
+    <article>
+      <h3>Bachelor in Computer Engineering, Politecnico di Torino</h3>
+      <p class="when">Sep 2016 to Oct 2019</p>
+    </article>
+  </section>
+
+  <section>
+    <h2>Interests</h2>
+    <ul>
+      <li>Linux</li>
+      <li>Running models locally</li>
+      <li>Bouldering</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Get in touch</h2>
+    <p class="role"><a href="mailto:federico.buonco@gmail.com">federico.buonco@gmail.com</a></p>
+    <p>Cork, Ireland</p>
+  </section>
+</main>
+
+<div id="dash">
+  <output aria-hidden="true"><span id="rpm">0</span><small>rpm</small><div id="scale"></div><div id="needle"></div></output>
+  <button id="sound" aria-pressed="false">Turn sound on</button>
+</div>
+
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  let sound = null; // the audio context, once the visitor has asked for it
+  let told = 0;
+  // on a phone every section is a step of the revs, and a quick flick still climbs them one by one
+  const phone = matchMedia("(max-width: 760px)");
+  const heads = [...document.querySelectorAll("h1, h2")];
+  let reached = 0, at = 0, moved = 0;
+  const look = () => {
+    const end = scrollY + innerHeight > document.documentElement.scrollHeight - 4;
+    reached = end ? heads.length - 1 : Math.max(0, heads.findLastIndex((h) => h.getBoundingClientRect().top < innerHeight * 0.7));
+  };
+  addEventListener("scroll", look, { passive: true });
+  addEventListener("resize", look);
+  look();
+  // one turn of the wheel or one swipe on a trackpad moves one view; inside a view taller than the screen it scrolls
+  const views = [...document.querySelectorAll("header, section, article")];
+  let wheeled = 0, own = false;
+  addEventListener("wheel", (e) => {
+    if (e.ctrlKey || !e.deltaY) return;
+    const fresh = e.timeStamp - wheeled > 150;
+    wheeled = e.timeStamp;
+    if (fresh) {
+      const down = e.deltaY > 0;
+      const far = document.documentElement.scrollHeight - innerHeight;
+      const stops = views.map((v) => [v, getComputedStyle(v)]).filter(([, c]) => c.scrollSnapAlign !== "none")
+        .map(([v, c]) => Math.min(far, scrollY + v.getBoundingClientRect().top - parseFloat(c.scrollMarginTop)));
+      const next = stops.find((y) => y > scrollY + 4) ?? far, here = stops.findLast((y) => y <= scrollY + 4) ?? 0;
+      const margin = parseFloat(getComputedStyle(views[1]).scrollMarginTop) || 0;
+      // still something of this view to see that way?
+      own = down ? next - scrollY <= innerHeight - margin + 40 || next === far && far - scrollY < innerHeight : scrollY - here <= 4;
+      if (own) scrollTo({ top: down ? next : stops.findLast((y) => y < scrollY - 4) ?? 0, behavior: still.matches ? "auto" : "smooth" });
+    }
+    if (own) e.preventDefault();
+  }, { passive: false });
+  const step = () => {
+    const now = performance.now();
+    if (at !== reached && now - moved > 700) { at += Math.sign(reached - at); moved = now; }
+    return at / (heads.length - 1);
+  };
+  const show = (globalThis.engineShow = {
+    loud: false,
+    get calm() { return still.matches; },
+    get place() {
+      if (phone.matches) return step();
+      const far = document.documentElement.scrollHeight - innerHeight;
+      return far > 0 ? scrollY / far : 0;
+    },
+    tell(rpm, limit, level) {
+      show.level = level;
+      const f = Math.min(rpm / limit, 1);
+      $("needle").style.transform = `scaleX(${f})`;
+      $("needle").classList.toggle("red", f > 0.84);
+      const now = performance.now();
+      if (now - told > 90) { told = now; $("rpm").textContent = Math.round(rpm / 10) * 10; }
+    },
+  });
+  $("sound").onclick = () => {
+    show.loud = !show.loud;
+    // opened here, inside the click, because browsers allow sound only then
+    if (show.loud) { sound = globalThis.readyContext = new AudioContext({ latencyHint: 0.025 }); sound.resume(); }
+    $("sound").setAttribute("aria-pressed", show.loud);
+    $("sound").textContent = show.loud ? "Turn sound off" : "Turn sound on";
+  };
+  // the picture rests while the page is out of sight, so the sound does too
+  addEventListener("visibilitychange", () => {
+    if (sound && sound.state !== "closed") document.hidden ? sound.suspend() : sound.resume();
+  });
+  try {
+    const { start } = await import("./start.js");
+    await start();
+    $("bench").classList.add("on");
+  } catch (e) {
+    console.error(e); // the CV itself still reads fine
+    $("dash").remove();
+  }
+</script>
+</body>
+</html>
