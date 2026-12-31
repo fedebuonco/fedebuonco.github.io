@@ -12,12 +12,15 @@
     --head: "DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
   }
   * { box-sizing: border-box; }
+  /* scrolling settles on fixed views, one per section; a section taller than the screen still scrolls inside */
+  html { scroll-snap-type: y mandatory; }
+  header, section { scroll-snap-align: start; scroll-snap-stop: always; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
   #stage { position: fixed; inset: 0 0 0 auto; width: 54vw; pointer-events: none; }
   #bench { display: block; width: 100%; height: 100%; outline: none; opacity: 0; transition: opacity .6s; }
   #bench.on { opacity: 1; }
   main { position: relative; width: 46vw; padding: 0 1rem 0 clamp(1.25rem, 5vw, 5rem); }
-  section { min-height: 92vh; padding: 12vh 0; display: flex; flex-direction: column; justify-content: center; }
+  section { min-height: 100vh; padding: 12vh 0; display: flex; flex-direction: column; justify-content: center; }
   header { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: start; padding-bottom: 8vh; }
   h1, h2 { font-family: var(--head); font-weight: 700; line-height: .95; margin: 0; text-wrap: balance; }
   h1 { font-size: clamp(3.4rem, 8vw, 7.5rem); }
@@ -44,10 +47,13 @@
   #needle.red { background: var(--hot); }
   @media (max-width: 760px) {
     #stage { inset: 0 0 auto 0; width: auto; height: 40svh; z-index: 1; background: var(--bg); }
-    main { width: auto; padding: 0 1.25rem 6rem; }
+    /* the bar at the bottom covers this much */
+    html { scroll-padding-bottom: 5rem; }
+    main { width: auto; padding: 0 1.25rem; }
     header { min-height: 100svh; padding: 42svh 0 6rem; justify-content: start; }
-    section { min-height: 60svh; padding: 3rem 0; scroll-margin-top: 40svh; }
-    section:last-child { min-height: 75svh; padding-top: 42svh; justify-content: start; }
+    section { min-height: 60svh; padding: 2.5rem 0 7rem; justify-content: start; scroll-margin-top: 40svh; }
+    /* jobs, projects and degrees are views of their own, unless they share one */
+    article + article:not(.same) { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: 41svh; }
     #dash { z-index: 2; left: 0; right: 0; bottom: 0; width: auto; padding: .8rem 1.25rem; background: var(--bg); align-items: center; }
     #dash output { font-size: 2.2rem; } #scale { margin-top: .5rem; }
     button { min-width: 0; padding: .9rem 1.1rem; }
@@ -78,7 +84,7 @@
       <h3>Senior Software Engineer, Qualcomm</h3>
       <p class="when">Dec 2024 to now · Cork, Ireland</p>
     </article>
-    <article>
+    <article class="same">
       <h3>Engineer, Qualcomm</h3>
       <p class="when">Jan 2023 to Dec 2024 · Cork, Ireland</p>
     </article>
@@ -180,6 +186,26 @@
   addEventListener("scroll", look, { passive: true });
   addEventListener("resize", look);
   look();
+  // one turn of the wheel or one swipe on a trackpad moves one view; inside a view taller than the screen it scrolls
+  const views = [...document.querySelectorAll("header, section, article")];
+  let wheeled = 0, own = false;
+  addEventListener("wheel", (e) => {
+    if (e.ctrlKey || !e.deltaY) return;
+    const fresh = e.timeStamp - wheeled > 150;
+    wheeled = e.timeStamp;
+    if (fresh) {
+      const down = e.deltaY > 0;
+      const far = document.documentElement.scrollHeight - innerHeight;
+      const stops = views.map((v) => [v, getComputedStyle(v)]).filter(([, c]) => c.scrollSnapAlign !== "none")
+        .map(([v, c]) => Math.min(far, scrollY + v.getBoundingClientRect().top - parseFloat(c.scrollMarginTop)));
+      const next = stops.find((y) => y > scrollY + 4) ?? far, here = stops.findLast((y) => y <= scrollY + 4) ?? 0;
+      const margin = parseFloat(getComputedStyle(views[1]).scrollMarginTop) || 0;
+      // still something of this view to see that way?
+      own = down ? next - scrollY <= innerHeight - margin + 40 || next === far && far - scrollY < innerHeight : scrollY - here <= 4;
+      if (own) scrollTo({ top: down ? next : stops.findLast((y) => y < scrollY - 4) ?? 0, behavior: still.matches ? "auto" : "smooth" });
+    }
+    if (own) e.preventDefault();
+  }, { passive: false });
   const step = () => {
     const now = performance.now();
     if (at !== reached && now - moved > 700) { at += Math.sign(reached - at); moved = now; }
