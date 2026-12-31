@@ -6,6 +6,7 @@ import * as import3 from "./snippets/engine-sound-bench-85d4e37cd9ca3d68/inline0
 import * as import4 from "./snippets/engine-sound-bench-85d4e37cd9ca3d68/inline0.js"
 import * as import5 from "./snippets/engine-sound-bench-85d4e37cd9ca3d68/inline0.js"
 import * as import6 from "./snippets/engine-sound-bench-85d4e37cd9ca3d68/inline0.js"
+import * as import7 from "./snippets/engine-sound-bench-85d4e37cd9ca3d68/inline0.js"
 
 function __wbg_get_imports() {
     const import0 = {
@@ -1903,7 +1904,7 @@ function __wbg_get_imports() {
             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
         },
-        __wbg_tell_986fece52ac9873a: function(arg0, arg1, arg2) {
+        __wbg_tell_b39d3633ce422258: function(arg0, arg1, arg2) {
             tell(arg0, arg1, arg2 >>> 0);
         },
         __wbg_texImage2D_74ae306252aab3cb: function() { return handleError(function (arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9) {
@@ -2194,7 +2195,7 @@ function __wbg_get_imports() {
             arg0.writeTexture(arg1, arg2, arg3, arg4);
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 366, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 367, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_4267dfd6416f4c6c___convert__closures_____invoke___wasm_bindgen_4267dfd6416f4c6c___JsValue__core_37ee0ce0c4cd57d5___result__Result_____wasm_bindgen_4267dfd6416f4c6c___JsError___true_);
             return ret;
         },
@@ -2286,6 +2287,7 @@ function __wbg_get_imports() {
         "./snippets/engine-sound-bench-85d4e37cd9ca3d68/inline0.js": import4,
         "./snippets/engine-sound-bench-85d4e37cd9ca3d68/inline0.js": import5,
         "./snippets/engine-sound-bench-85d4e37cd9ca3d68/inline0.js": import6,
+        "./snippets/engine-sound-bench-85d4e37cd9ca3d68/inline0.js": import7,
     };
 }
 

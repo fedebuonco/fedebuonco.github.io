@@ -14,9 +14,11 @@
   * { box-sizing: border-box; }
   /* scrolling settles on fixed views, one per section; a section taller than the screen still scrolls inside */
   html { scroll-snap-type: y mandatory; }
-  header, section { scroll-snap-align: start; scroll-snap-stop: always; }
+  header, section { scroll-snap-align: start; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.55 "Avenir Next", "Segoe UI", system-ui, sans-serif; }
   #stage { position: fixed; inset: 0 0 0 auto; width: 54vw; pointer-events: none; }
+  /* close-ups fade out towards the text and the readout */
+  #stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg), transparent 6rem), linear-gradient(0deg, var(--bg) 3rem, transparent 11rem); }
   #bench { display: block; width: 100%; height: 100%; outline: none; opacity: 0; transition: opacity .6s; }
   #bench.on { opacity: 1; }
   main { position: relative; width: 46vw; padding: 0 1rem 0 clamp(1.25rem, 5vw, 5rem); }
@@ -46,6 +48,7 @@
   #needle { height: 8px; margin-top: -8px; transform-origin: 0 0; transform: scaleX(0); background: var(--ink); }
   #needle.red { background: var(--hot); }
   @media (max-width: 760px) {
+    #stage::after { background: linear-gradient(0deg, var(--bg), transparent 2.5rem); }
     #stage { inset: 0 0 auto 0; width: auto; height: 40svh; z-index: 1; background: var(--bg); }
     /* the bar at the bottom covers this much */
     html { scroll-padding-bottom: 5rem; }
@@ -53,7 +56,7 @@
     header { min-height: 100svh; padding: 42svh 0 6rem; justify-content: start; }
     section { min-height: 60svh; padding: 2.5rem 0 7rem; justify-content: start; scroll-margin-top: 40svh; }
     /* jobs, projects and degrees are views of their own, unless they share one */
-    article + article:not(.same) { scroll-snap-align: start; scroll-snap-stop: always; scroll-margin-top: 41svh; }
+    article + article:not(.same) { scroll-snap-align: start; scroll-margin-top: 41svh; }
     #dash { z-index: 2; left: 0; right: 0; bottom: 0; width: auto; padding: .8rem 1.25rem; background: var(--bg); align-items: center; }
     #dash output { font-size: 2.2rem; } #scale { margin-top: .5rem; }
     button { min-width: 0; padding: .9rem 1.1rem; }
@@ -175,8 +178,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let sound = null; // the audio context, once the visitor has asked for it
   let told = 0;
-  // on a phone every section is a step of the revs, and a quick flick still climbs them one by one
-  const phone = matchMedia("(max-width: 760px)");
+  // every section is a step of the revs, and a quick flick still climbs them one by one
   const heads = [...document.querySelectorAll("h1, h2")];
   let reached = 0, at = 0, moved = 0;
   const look = () => {
@@ -188,37 +190,60 @@
   look();
   // one turn of the wheel or one swipe on a trackpad moves one view; inside a view taller than the screen it scrolls
   const views = [...document.querySelectorAll("header, section, article")];
-  let wheeled = 0, own = false;
+  const root = document.documentElement;
+  let going = null; // where the page is on its way to
+  const go = (to) => {
+    if (still.matches) return scrollTo(0, to);
+    const from = scrollY, began = performance.now(), mine = (going = { to });
+    root.style.scrollSnapType = "none"; // or the browser would pull back on every step of the way
+    const move = () => {
+      if (going !== mine) return;
+      const t = Math.min(1, (performance.now() - began) / 340);
+      scrollTo(0, from + (to - from) * (1 - (1 - t) ** 3));
+      if (t < 1) requestAnimationFrame(move);
+      else halt();
+    };
+    move();
+  };
+  const halt = () => { going = null; root.style.scrollSnapType = ""; };
+  addEventListener("touchstart", halt, { passive: true });
+  addEventListener("keydown", halt);
+  // A swipe on a trackpad goes on by itself for a second. It counts as a new one when it turns round, speeds up again,
+  // or comes after a pause; and one that keeps its speed keeps going
+  let own = false, way = 0, last = 0, since = 0, peak = 0, low = 0;
   addEventListener("wheel", (e) => {
     if (e.ctrlKey || !e.deltaY) return;
-    const fresh = e.timeStamp - wheeled > 150;
-    wheeled = e.timeStamp;
+    const size = Math.abs(e.deltaY), now = e.timeStamp, down = e.deltaY > 0;
+    const again = low < peak * 0.6 && size > low * 1.6 + 6, steady = size > peak * 0.9;
+    const fresh = now - last > 100 || way !== Math.sign(e.deltaY) || (now - since > 180 && again) || (now - since > 360 && steady);
+    last = now;
     if (fresh) {
-      const down = e.deltaY > 0;
-      const far = document.documentElement.scrollHeight - innerHeight;
+      [way, since, peak, low] = [Math.sign(e.deltaY), now, size, size];
+      const here = going?.to ?? scrollY, far = root.scrollHeight - innerHeight;
       const stops = views.map((v) => [v, getComputedStyle(v)]).filter(([, c]) => c.scrollSnapAlign !== "none")
         .map(([v, c]) => Math.min(far, scrollY + v.getBoundingClientRect().top - parseFloat(c.scrollMarginTop)));
-      const next = stops.find((y) => y > scrollY + 4) ?? far, here = stops.findLast((y) => y <= scrollY + 4) ?? 0;
-      const margin = parseFloat(getComputedStyle(views[1]).scrollMarginTop) || 0;
+      const next = stops.find((y) => y > here + 4) ?? far, top = stops.findLast((y) => y <= here + 4) ?? 0;
+      const seen = innerHeight - (parseFloat(getComputedStyle(views[1]).scrollMarginTop) || 0) + 40;
       // still something of this view to see that way?
-      own = down ? next - scrollY <= innerHeight - margin + 40 || next === far && far - scrollY < innerHeight : scrollY - here <= 4;
-      if (own) scrollTo({ top: down ? next : stops.findLast((y) => y < scrollY - 4) ?? 0, behavior: still.matches ? "auto" : "smooth" });
+      own = !!going || (down ? next - here <= seen : here - top <= 4);
+      if (own) go(down ? next : stops.findLast((y) => y < here - 4) ?? 0);
+    } else {
+      if (size > peak) peak = low = size;
+      low = Math.min(low, size);
     }
     if (own) e.preventDefault();
   }, { passive: false });
   const step = () => {
     const now = performance.now();
-    if (at !== reached && now - moved > 700) { at += Math.sign(reached - at); moved = now; }
-    return at / (heads.length - 1);
+    if (at !== reached && now - moved > 250) { at += Math.sign(reached - at); moved = now; }
+    return at;
   };
   const show = (globalThis.engineShow = {
     loud: false,
     get calm() { return still.matches; },
-    get place() {
-      if (phone.matches) return step();
-      const far = document.documentElement.scrollHeight - innerHeight;
-      return far > 0 ? scrollY / far : 0;
-    },
+    // the same on a phone and on a computer: each section has its own revs and its own camera
+    get place() { return step() / (heads.length - 1); },
+    get shot() { return step(); },
     tell(rpm, limit, level) {
       show.level = level;
       const f = Math.min(rpm / limit, 1);
@@ -231,7 +256,7 @@
   $("sound").onclick = () => {
     show.loud = !show.loud;
     // opened here, inside the click, because browsers allow sound only then
-    if (show.loud) { sound = globalThis.readyContext = new AudioContext({ latencyHint: 0.025 }); sound.resume(); }
+    if (show.loud) { sound = globalThis.readyContext = new AudioContext({ latencyHint: 0.025, sampleRate: 48000 }); sound.resume(); }
     $("sound").setAttribute("aria-pressed", show.loud);
     $("sound").textContent = show.loud ? "Turn sound off" : "Turn sound on";
   };
