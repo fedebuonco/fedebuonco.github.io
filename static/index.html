@@ -47,7 +47,20 @@
   #scale { height: 8px; margin-top: .9rem; background: linear-gradient(90deg, var(--ink) 84%, var(--hot) 84%); opacity: .25; }
   #needle { height: 8px; margin-top: -8px; transform-origin: 0 0; transform: scaleX(0); background: var(--ink); }
   #needle.red { background: var(--hot); }
+  /* one dot for each section: the ones above and below show how much there is each way */
+  #dots { position: fixed; z-index: 3; right: .6rem; top: 50%; transform: translateY(-50%); display: grid; padding: .3rem 0; border-radius: 1rem; background: rgb(27 26 21 / .7); }
+  #dots button { position: relative; min-width: 0; width: 1.75rem; height: 1.75rem; padding: 0; background: none; color: var(--ink); display: grid; place-items: center; }
+  #dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--ink); opacity: .55; transition: height .2s, opacity .2s; }
+  #dots button:hover i { opacity: 1; }
+  #dots [aria-current] i { height: 20px; background: var(--hot); opacity: 1; }
+  #dots span { position: absolute; right: 100%; padding: .5rem .7rem; border-radius: 6px; background: var(--bg); font-size: .95rem; white-space: nowrap; visibility: hidden; }
+  #dots :focus-visible span { visibility: visible; }
+  @media (hover: hover) { #dots button:hover span { visibility: visible; } }
+  @media (prefers-reduced-motion: reduce) { #dots i { transition: none; } }
   @media (max-width: 760px) {
+    /* in the margin beside the text, between the engine and the bar */
+    #dots { right: 0; top: calc(40svh + (60svh - 5rem) / 2); background: none; }
+    #dots button { width: 1.25rem; }
     #stage::after { background: linear-gradient(0deg, var(--bg), transparent 2.5rem); }
     #stage { inset: 0 0 auto 0; width: auto; height: 40svh; z-index: 1; background: var(--bg); }
     /* the bar at the bottom covers this much */
@@ -63,7 +76,7 @@
   }
   @media print {
     :root { color-scheme: light; --bg: #fff; --ink: #17150e; --dim: #444; --hot: #c62a10; }
-    #stage, #dash { display: none; }
+    #stage, #dash, #dots { display: none; }
     main { width: auto; padding: 0; }
     header, section { min-height: 0; padding: 0 0 1.5rem; display: block; }
     h1 { font-size: 3rem; } h2 { font-size: 1.7rem; margin-bottom: .6rem; } body { font-size: 11pt; }
@@ -168,6 +181,8 @@
   </section>
 </main>
 
+<nav id="dots" aria-label="Sections"></nav>
+
 <div id="dash">
   <output aria-hidden="true"><span id="rpm">0</span><small>rpm</small><div id="scale"></div><div id="needle"></div></output>
   <button id="sound" aria-pressed="false">Turn sound on</button>
@@ -181,9 +196,19 @@
   // every section is a step of the revs, and a quick flick still climbs them one by one
   const heads = [...document.querySelectorAll("h1, h2")];
   let reached = 0, at = 0, moved = 0;
+  const dots = heads.map((h, i) => {
+    const b = document.createElement("button"), name = document.createElement("span");
+    name.textContent = i ? h.textContent : "Top";
+    b.setAttribute("aria-label", name.textContent);
+    b.append(document.createElement("i"), name);
+    b.onclick = () => go(stop(h.parentElement));
+    $("dots").append(b);
+    return b;
+  });
   const look = () => {
     const end = scrollY + innerHeight > document.documentElement.scrollHeight - 4;
     reached = end ? heads.length - 1 : Math.max(0, heads.findLastIndex((h) => h.getBoundingClientRect().top < innerHeight * 0.7));
+    dots.forEach((b, i) => i === reached ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
   };
   addEventListener("scroll", look, { passive: true });
   addEventListener("resize", look);
@@ -191,6 +216,8 @@
   // one turn of the wheel or one swipe on a trackpad moves one view; inside a view taller than the screen it scrolls
   const views = [...document.querySelectorAll("header, section, article")];
   const root = document.documentElement;
+  // how far down the page a view sits when it is the one on screen
+  const stop = (v) => Math.min(root.scrollHeight - innerHeight, scrollY + v.getBoundingClientRect().top - parseFloat(getComputedStyle(v).scrollMarginTop));
   let going = null; // where the page is on its way to
   const go = (to) => {
     if (still.matches) return scrollTo(0, to);
@@ -220,8 +247,7 @@
     if (fresh) {
       [way, since, peak, low] = [Math.sign(e.deltaY), now, size, size];
       const here = going?.to ?? scrollY, far = root.scrollHeight - innerHeight;
-      const stops = views.map((v) => [v, getComputedStyle(v)]).filter(([, c]) => c.scrollSnapAlign !== "none")
-        .map(([v, c]) => Math.min(far, scrollY + v.getBoundingClientRect().top - parseFloat(c.scrollMarginTop)));
+      const stops = views.filter((v) => getComputedStyle(v).scrollSnapAlign !== "none").map(stop);
       const next = stops.find((y) => y > here + 4) ?? far, top = stops.findLast((y) => y <= here + 4) ?? 0;
       const seen = innerHeight - (parseFloat(getComputedStyle(views[1]).scrollMarginTop) || 0) + 40;
       // still something of this view to see that way?
